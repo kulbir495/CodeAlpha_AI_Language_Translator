@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI Translator Pro</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="container">
+<button class="dark-btn" onclick="toggleDark()">🌙</button>
+    <h1>🌐 AI Language Translator</h1>
+    <p class="subtitle">Fast • Simple • Multi-Language</p>
+
+    <form method="POST">
+
+        <p><b>Input Text</b></p>
+        <textarea name="text" placeholder="Enter your text here..." required></textarea>
+
+        <div class="languages">
+
+            <!-- SOURCE -->
+            <select id="source" name="source">
+                <option value="auto" {% if not source or source == "auto" %}selected{% endif %}>
+        Auto Detect
+    </option>
+               
+                <option value="en" {% if source == "en" %}selected{% endif %}>English</option>
+                <option value="hi" {% if source == "hi" %}selected{% endif %}>Hindi</option>
+                <option value="pa" {% if source == "pa" %}selected{% endif %}>Punjabi</option>
+                <option value="ur" {% if source == "ur" %}selected{% endif %}>Urdu</option>
+                <option value="fr" {% if source == "fr" %}selected{% endif %}>French</option>
+                <option value="es" {% if source == "es" %}selected{% endif %}>Spanish</option>
+                <option value="de" {% if source == "de" %}selected{% endif %}>German</option>
+            </select>
+
+            <!-- SWAP BUTTON (RESTORED) -->
+            <button type="button" onclick="swapLangs()">⇄</button>
+
+            <!-- TARGET -->
+             
+            <select id="target" name="target">
+                <option value="auto" {% if not source or source == "auto" %}selected{% endif %}>
+        Auto Detect
+    </option>
+                <option value="en" {% if target == "en" %}selected{% endif %}>English</option>
+                <option value="hi" {% if target == "hi" %}selected{% endif %}>Hindi</option>
+                <option value="pa" {% if target == "pa" %}selected{% endif %}>Punjabi</option>
+                <option value="ur" {% if target == "ur" %}selected{% endif %}>Urdu</option>
+                <option value="fr" {% if target == "fr" %}selected{% endif %}>French</option>
+                <option value="es" {% if target == "es" %}selected{% endif %}>Spanish</option>
+                <option value="de" {% if target == "de" %}selected{% endif %}>German</option>
+            </select>
+
+        </div>
+
+        <button type="submit">🚀 Translate</button>
+
+    </form>
+
+    <p><b>Translated Text</b></p>
+
+    <!-- OUTPUT -->
+    <div class="output-box">
+
+        <textarea id="outputText" readonly>{{ translated_text or '' }}</textarea>
+        <input type="hidden" id="autoSpeakText" value="{{ translated_text }}">
+        
+
+        <div class="btn-row">
+            <button type="button" onclick="speakText()">🔊 Speak</button>
+            <button type="button" onclick="clearAll()">🧹 Clear</button>
+            
+            <button type="button" onclick="copyText()">📋 Copy</button>
+        </div>
+
+    </div>
+
+    <!-- COUNTER -->
+    <p>📊 Total Translations: {{ total }}</p>
+
+    <!-- HISTORY -->
+    <div class="history-header">
+    <h2>🕓 History</h2>
+
+    <form method="POST" action="/clear-history">
+        <button type="submit" class="history-btn">🗑️</button>
+    </form>
+</div>
+    <ul>
+        {% for item in history %}
+            <li>{{ item.input }} → {{ item.output }}</li>
+        {% endfor %}
+    </ul>
+
+</div>
+
+<script>
+
+// SPEAK
+function speakText() {
+    let text = document.getElementById("outputText").value;
+    if (!text) return;
+
+    let speech = new SpeechSynthesisUtterance(text);
+    let targetLang = document.getElementById("target").value;
+    console.log("Target:", targetLang);
+
+    if (targetLang === "hi") {
+        speech.lang = "hi-IN";
+    } else if (targetLang === "pa") {
+        speech.lang = "pa-IN";
+    } else {
+        speech.lang = "en-US";
+    }
+
+    let voices = speechSynthesis.getVoices();
+
+    console.log(voices);   // test ke liye
+
+    window.speechSynthesis.cancel();
+    console.log("Language:", speech.lang);
+    window.speechSynthesis.speak(speech);
+}
+// COPY
+function copyText() {
+    let text = document.getElementById("outputText").value;
+    if (!text) return;
+
+    navigator.clipboard.writeText(text);
+    alert("Copied!");
+}
+
+// SWAP LANGUAGES
+function swapLangs() {
+    let source = document.getElementById("source");
+    let target = document.getElementById("target");
+
+    let temp = source.value;
+    source.value = target.value;
+    target.value = temp;
+}
+
+function copyText() {
+    let text = document.getElementById("outputText").value;
+    navigator.clipboard.writeText(text);
+    alert("Copied!");
+}
+function clearAll() {
+    document.querySelector("textarea[name='text']").value = "";
+    document.getElementById("outputText").value = "";
+}
+function toggleDark() {
+    document.body.classList.toggle("dark");
+}
+
+
+window.onload = function () {
+    let text = document.getElementById("autoSpeakText").value;
+
+    // delay fix (important)
+    setTimeout(() => {
+        if (text && text.trim() !== "") {
+            speakText(text);
+        }
+    }, 300);
+    
+};
+</script>
+ 
+</body>
+</html>
